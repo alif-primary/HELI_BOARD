@@ -1,38 +1,47 @@
 [
   [
-    { "label": "escape", "width": 0.15 },
-    { "label": "tab", "width": 0.15 },
-    { "label": "ctrl", "width": 0.15 },
-    { "label": "alt", "width": 0.15 },
-    { "label": "meta", "width": 0.15 },
-    { "label": "fn", "width": 0.15 }
+    { "label": "escape", "width": 0.12 },
+    { "label": "tab", "width": 0.12 },
+    { "label": "ctrl", "width": 0.12 },
+    { "label": "alt", "width": 0.12 },
+    { "label": "meta", "width": 0.12 },
+    { "label": "fn", "width": 0.12 },
+    { "label": "insert", "width": 0.14 },
+    { "label": "delete", "width": 0.14 }
   ],
   [
-    { "label": "home", "width": 0.16 },
-    { "label": "end", "width": 0.16 },
-    { "label": "page_up", "width": 0.17 },
-    { "label": "page_down", "width": 0.17 },
-    { "label": "insert", "width": 0.17 },
-    { "label": "delete", "width": 0.17 }
+    { "label": "home", "width": 0.14 },
+    { "label": "end", "width": 0.14 },
+    { "label": "page_up", "width": 0.14 },
+    { "label": "page_down", "width": 0.14 },
+    { "label": "full_left", "width": 0.14 },
+    { "label": "full_right", "width": 0.14 },
+    { "label": "up", "width": 0.16 }
   ],
   [
-    { "label": "full_left", "width": 0.2 },
-    { "label": "up", "width": 0.2 },
-    { "label": "full_right", "width": 0.2 },
-    { "label": "undo", "width": 0.2, "type": "function" },
-    { "label": "redo", "width": 0.2, "type": "function" }
+    { "label": "left", "width": 0.16 },
+    { "label": "down", "width": 0.16 },
+    { "label": "right", "width": 0.16 },
+    { "label": "undo", "width": 0.17, "type": "function" },
+    { "label": "redo", "width": 0.17, "type": "function" },
+    { "label": "copy", "width": 0.18, "type": "function" }
   ],
   [
-    { "label": "left", "width": 0.2 },
-    { "label": "down", "width": 0.2 },
-    { "label": "right", "width": 0.2 },
-    { "label": "copy", "width": 0.2, "type": "function" },
-    { "label": "paste", "width": 0.2, "type": "function" }
+    { "label": "paste", "width": 0.2, "type": "function" },
+    { "code": -10028, "label": "F1", "width": 0.13, "type": "function" },
+    { "code": -10029, "label": "F2", "width": 0.13, "type": "function" },
+    { "code": -10030, "label": "F3", "width": 0.13, "type": "function" },
+    { "code": -10031, "label": "F4", "width": 0.13, "type": "function" },
+    { "code": -10032, "label": "F5", "width": 0.13, "type": "function" },
+    { "code": -10033, "label": "F6", "width": 0.15, "type": "function" }
   ],
   [
-    { "label": "alpha", "width": 0.2 },
-    { "label": "space", "width": 0.4 },
-    { "label": "delete", "width": 0.2 },
-    { "label": "escape", "width": 0.2 }
+    { "code": -10034, "label": "F7", "width": 0.14, "type": "function" },
+    { "code": -10035, "label": "F8", "width": 0.14, "type": "function" },
+    { "code": -10036, "label": "F9", "width": 0.14, "type": "function" },
+    { "code": -10037, "label": "F10", "width": 0.14, "type": "function" },
+    { "code": -10038, "label": "F11", "width": 0.14, "type": "function" },
+    { "code": -10039, "label": "F12", "width": 0.14, "type": "function" },
+    { "label": "alpha", "width": 0.16 }
   ]
 ]

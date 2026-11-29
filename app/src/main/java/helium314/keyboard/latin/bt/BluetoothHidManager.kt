@@ -152,6 +152,20 @@ class BluetoothHidManager private constructor(private val context: Context) {
                 return
             }
             adapter = btAdapter
+            // Advertise the phone as a HID keyboard peripheral so the host (Windows/macOS/Linux)
+            // recognises the paired device as a keyboard and installs the HID driver. Without
+            // this, some hosts keep treating the phone as a plain phone and never enumerate a
+            // HID keyboard in Device Manager.
+            try {
+                val btClassCls = Class.forName("android.bluetooth.BluetoothClass")
+                val ctor = btClassCls.getDeclaredConstructor(Int::class.javaPrimitiveType)
+                ctor.isAccessible = true
+                val keyboardClass = ctor.newInstance(0x0540)
+                val method = btAdapter.javaClass.getMethod("setBluetoothClass", btClassCls)
+                method.invoke(btAdapter, keyboardClass)
+            } catch (e: Exception) {
+                Log.w(TAG, "Cannot set Bluetooth device class to keyboard", e)
+            }
             btAdapter.getProfileProxy(context, serviceListener, BluetoothProfile.HID_DEVICE)
         } catch (e: SecurityException) {
             Log.w(TAG, "Cannot start HID profile", e)
@@ -179,7 +193,7 @@ class BluetoothHidManager private constructor(private val context: Context) {
     @SuppressLint("MissingPermission")
     private fun registerApp(hid: BluetoothHidDevice) {
         val sdp = BluetoothHidDeviceAppSdpSettings(
-            "HeliBoard Keyboard",
+            "NativeBlueBoard BT Keyboard",
             "HeliBoard Bluetooth keyboard",
             "HeliBoard",
             BluetoothHidDevice.SUBCLASS1_KEYBOARD,
@@ -187,10 +201,17 @@ class BluetoothHidManager private constructor(private val context: Context) {
         )
         val executor = Executor { runnable -> handler.post(runnable) }
         try {
-            hid.registerApp(sdp, null, null, executor, appCallback)
+            val ok = hid.registerApp(sdp, null, null, executor, appCallback)
+            if (!ok) {
+                Log.w(TAG, "registerApp returned false")
+                lastStatus = "HID registration was rejected"
+            }
         } catch (e: SecurityException) {
             Log.w(TAG, "Cannot register HID app", e)
             lastStatus = "Bluetooth permission not granted"
+        } catch (e: Exception) {
+            Log.w(TAG, "Cannot register HID app", e)
+            lastStatus = "HID registration failed"
         }
     }
 
@@ -331,6 +352,23 @@ class BluetoothHidManager private constructor(private val context: Context) {
             KeyCode.MOVE_END_OF_LINE -> HidKeyMap.USAGE_END to HidKeyMap.MOD_NONE
             KeyCode.PAGE_UP -> HidKeyMap.USAGE_PAGE_UP to HidKeyMap.MOD_NONE
             KeyCode.PAGE_DOWN -> HidKeyMap.USAGE_PAGE_DOWN to HidKeyMap.MOD_NONE
+            KeyCode.F1 -> HidKeyMap.USAGE_F1 to HidKeyMap.MOD_NONE
+            KeyCode.F2 -> HidKeyMap.USAGE_F2 to HidKeyMap.MOD_NONE
+            KeyCode.F3 -> HidKeyMap.USAGE_F3 to HidKeyMap.MOD_NONE
+            KeyCode.F4 -> HidKeyMap.USAGE_F4 to HidKeyMap.MOD_NONE
+            KeyCode.F5 -> HidKeyMap.USAGE_F5 to HidKeyMap.MOD_NONE
+            KeyCode.F6 -> HidKeyMap.USAGE_F6 to HidKeyMap.MOD_NONE
+            KeyCode.F7 -> HidKeyMap.USAGE_F7 to HidKeyMap.MOD_NONE
+            KeyCode.F8 -> HidKeyMap.USAGE_F8 to HidKeyMap.MOD_NONE
+            KeyCode.F9 -> HidKeyMap.USAGE_F9 to HidKeyMap.MOD_NONE
+            KeyCode.F10 -> HidKeyMap.USAGE_F10 to HidKeyMap.MOD_NONE
+            KeyCode.F11 -> HidKeyMap.USAGE_F11 to HidKeyMap.MOD_NONE
+            KeyCode.F12 -> HidKeyMap.USAGE_F12 to HidKeyMap.MOD_NONE
+            KeyCode.UNDO -> (HidKeyMap.forChar('z')?.first ?: 0) to HidKeyMap.MOD_CTRL
+            KeyCode.REDO -> (HidKeyMap.forChar('y')?.first ?: 0) to HidKeyMap.MOD_CTRL
+            KeyCode.CLIPBOARD_COPY -> (HidKeyMap.forChar('c')?.first ?: 0) to HidKeyMap.MOD_CTRL
+            KeyCode.CLIPBOARD_CUT -> (HidKeyMap.forChar('x')?.first ?: 0) to HidKeyMap.MOD_CTRL
+            KeyCode.CLIPBOARD_PASTE -> (HidKeyMap.forChar('v')?.first ?: 0) to HidKeyMap.MOD_CTRL
             Constants.CODE_ENTER -> HidKeyMap.USAGE_ENTER to HidKeyMap.MOD_NONE
             Constants.CODE_TAB -> HidKeyMap.USAGE_TAB to HidKeyMap.MOD_NONE
             Constants.CODE_SPACE -> HidKeyMap.USAGE_SPACE to HidKeyMap.MOD_NONE
@@ -352,6 +390,16 @@ class BluetoothHidManager private constructor(private val context: Context) {
         isConnected = false
         isRegistered = false
         adapter = null
+        try {
+            val btClassCls = Class.forName("android.bluetooth.BluetoothClass")
+            val ctor = btClassCls.getDeclaredConstructor(Int::class.javaPrimitiveType)
+            ctor.isAccessible = true
+            val phoneClass = ctor.newInstance(0x5A020C)
+            val method = btAdapter.javaClass.getMethod("setBluetoothClass", btClassCls)
+            method.invoke(btAdapter, phoneClass)
+        } catch (e: Exception) {
+            Log.w(TAG, "Cannot restore Bluetooth device class", e)
+        }
         try {
             btAdapter.closeProfileProxy(BluetoothProfile.HID_DEVICE, hid)
         } catch (e: Exception) {
@@ -383,6 +431,18 @@ object HidKeyMap {
     const val USAGE_DOWN = 0x51
     const val USAGE_UP = 0x52
     const val USAGE_INSERT = 0x49
+    const val USAGE_F1 = 0x3A
+    const val USAGE_F2 = 0x3B
+    const val USAGE_F3 = 0x3C
+    const val USAGE_F4 = 0x3D
+    const val USAGE_F5 = 0x3E
+    const val USAGE_F6 = 0x3F
+    const val USAGE_F7 = 0x40
+    const val USAGE_F8 = 0x41
+    const val USAGE_F9 = 0x42
+    const val USAGE_F10 = 0x43
+    const val USAGE_F11 = 0x44
+    const val USAGE_F12 = 0x45
 
     /** Characters that live on the shifted plane of a US layout. */
     private val SHIFTED_CHARS = mapOf(
